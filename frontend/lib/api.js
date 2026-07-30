@@ -15,3 +15,7 @@ export function getProfile() {
 export function getRecentMedia() {
   return request("/instagram/media");
 }
+
+export function getInsights() {
+  return request("/insights");
+}
