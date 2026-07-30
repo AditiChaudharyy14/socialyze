@@ -6,6 +6,7 @@ import Audience from "../pages/Audience.jsx";
 import AiInsights from "../pages/AiInsights.jsx";
 import BestTime from "../pages/BestTime.jsx";
 import Forecast from "../pages/Forecast.jsx";
+import Settings from "../pages/Settings.jsx";
 import Login from "../pages/Login.jsx";
 import Signup from "../pages/Signup.jsx";
 import { useAuth } from "./AuthContext.jsx";
@@ -33,6 +34,7 @@ export default function App() {
           <Route path="/ai-insights" element={<AiInsights />} />
           <Route path="/best-time" element={<BestTime />} />
           <Route path="/forecast" element={<Forecast />} />
+          <Route path="/settings" element={<Settings />} />
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
       </main>

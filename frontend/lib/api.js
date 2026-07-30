@@ -60,3 +60,13 @@ export function getBestTime() {
 export function getForecast() {
   return request("/analytics/forecast");
 }
+
+export async function postCollect() {
+  const res = await fetch(`${API_BASE_URL}/collect`, { method: "POST" });
+  if (!res.ok) {
+    throw new Error(
+      await extractErrorMessage(res, `Request to /collect failed with status ${res.status}`)
+    );
+  }
+  return res.json();
+}
