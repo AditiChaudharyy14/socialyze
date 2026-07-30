@@ -55,3 +55,72 @@ def get_recent_media(limit: int = 25) -> list[dict]:
         },
     )
     return data.get("data", [])
+
+
+AUDIENCE_DIMENSIONS = ["age", "gender", "city", "country"]
+
+
+def _empty_audience() -> dict:
+    return {dimension: [] for dimension in AUDIENCE_DIMENSIONS}
+
+
+def _parse_demographics_response(data: dict) -> dict:
+    """
+    Normalizes a follower_demographics response into
+    {dimension: [{"key": ..., "value": ...}]}. Each breakdown entry
+    reports its own dimension_keys, so this works whether the response
+    covers one dimension (a single-breakdown fallback call) or all four
+    (the combined call).
+    """
+    result = _empty_audience()
+    entries = data.get("data", [])
+    if not entries:
+        return result
+
+    breakdowns = entries[0].get("total_value", {}).get("breakdowns", [])
+    for breakdown in breakdowns:
+        keys = breakdown.get("dimension_keys") or []
+        if not keys:
+            continue
+        dimension = keys[0]
+        if dimension not in result:
+            continue
+        for row in breakdown.get("results", []):
+            values = row.get("dimension_values") or []
+            if not values:
+                continue
+            result[dimension].append({"key": values[0], "value": row.get("value", 0)})
+    return result
+
+
+def get_audience_demographics() -> dict:
+    """
+    Returns follower demographics (age, gender, city, country) for the
+    connected account via me/insights?metric=follower_demographics.
+    Instagram only serves this metric for accounts with enough followers/
+    activity, so a combined breakdown=age,gender,city,country call is
+    tried first, then each dimension is requested separately if that
+    fails - a dimension that still errors out (or the account not
+    qualifying at all) just comes back as an empty list rather than
+    raising, so callers always get a well-formed structure.
+    """
+    base_params = {
+        "metric": "follower_demographics",
+        "period": "lifetime",
+        "timeframe": "this_month",
+    }
+
+    try:
+        data = _get("me/insights", {**base_params, "breakdown": ",".join(AUDIENCE_DIMENSIONS)})
+        return _parse_demographics_response(data)
+    except InstagramAPIError:
+        pass
+
+    merged = _empty_audience()
+    for dimension in AUDIENCE_DIMENSIONS:
+        try:
+            data = _get("me/insights", {**base_params, "breakdown": dimension})
+        except InstagramAPIError:
+            continue
+        merged[dimension] = _parse_demographics_response(data)[dimension]
+    return merged

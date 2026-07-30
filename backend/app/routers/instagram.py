@@ -6,7 +6,12 @@ the credentials in backend/.env actually work.
 """
 from fastapi import APIRouter, HTTPException
 
-from app.services.instagram_client import InstagramAPIError, get_profile, get_recent_media
+from app.services.instagram_client import (
+    InstagramAPIError,
+    get_audience_demographics,
+    get_profile,
+    get_recent_media,
+)
 
 router = APIRouter(prefix="/instagram", tags=["instagram"])
 
@@ -25,3 +30,17 @@ def media():
         return get_recent_media()
     except InstagramAPIError as exc:
         raise HTTPException(status_code=502, detail=str(exc)) from exc
+
+
+@router.get("/audience")
+def audience():
+    """
+    Unlike the other routes, this never raises a 502 - follower
+    demographics fail or return empty for lots of legitimate reasons
+    (account too small, not enough recent activity), so the frontend
+    always gets a well-formed (possibly empty) structure to render.
+    """
+    try:
+        return get_audience_demographics()
+    except InstagramAPIError:
+        return {"age": [], "gender": [], "city": [], "country": []}

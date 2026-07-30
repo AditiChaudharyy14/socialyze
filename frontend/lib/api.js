@@ -19,3 +19,7 @@ export function getRecentMedia() {
 export function getInsights() {
   return request("/insights");
 }
+
+export function getAudience() {
+  return request("/instagram/audience");
+}
