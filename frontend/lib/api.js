@@ -52,3 +52,11 @@ export function getInsights() {
 export function getAudience() {
   return request("/instagram/audience");
 }
+
+export function getBestTime() {
+  return request("/analytics/best-time");
+}
+
+export function getForecast() {
+  return request("/analytics/forecast");
+}

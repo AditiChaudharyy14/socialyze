@@ -4,6 +4,8 @@ import Overview from "../pages/Overview.jsx";
 import Content from "../pages/Content.jsx";
 import Audience from "../pages/Audience.jsx";
 import AiInsights from "../pages/AiInsights.jsx";
+import BestTime from "../pages/BestTime.jsx";
+import Forecast from "../pages/Forecast.jsx";
 import Login from "../pages/Login.jsx";
 import Signup from "../pages/Signup.jsx";
 import { useAuth } from "./AuthContext.jsx";
@@ -29,6 +31,8 @@ export default function App() {
           <Route path="/content" element={<Content />} />
           <Route path="/audience" element={<Audience />} />
           <Route path="/ai-insights" element={<AiInsights />} />
+          <Route path="/best-time" element={<BestTime />} />
+          <Route path="/forecast" element={<Forecast />} />
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
       </main>

@@ -6,6 +6,8 @@ const links = [
   { to: "/content", label: "Content" },
   { to: "/audience", label: "Audience" },
   { to: "/ai-insights", label: "AI Insights" },
+  { to: "/best-time", label: "Best Time to Post" },
+  { to: "/forecast", label: "Growth Forecast" },
 ];
 
 export default function Sidebar() {
