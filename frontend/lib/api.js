@@ -8,6 +8,35 @@ async function request(path) {
   return res.json();
 }
 
+async function extractErrorMessage(res, fallback) {
+  try {
+    const body = await res.json();
+    return body.detail || fallback;
+  } catch {
+    return fallback;
+  }
+}
+
+async function postAuth(path, email, password) {
+  const res = await fetch(`${API_BASE_URL}${path}`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ email, password }),
+  });
+  if (!res.ok) {
+    throw new Error(await extractErrorMessage(res, `Request to ${path} failed with status ${res.status}`));
+  }
+  return res.json();
+}
+
+export function postSignup(email, password) {
+  return postAuth("/auth/signup", email, password);
+}
+
+export function postLogin(email, password) {
+  return postAuth("/auth/login", email, password);
+}
+
 export function getProfile() {
   return request("/instagram/profile");
 }

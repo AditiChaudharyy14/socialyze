@@ -20,3 +20,10 @@ IG_ACCESS_TOKEN = os.getenv("IG_ACCESS_TOKEN")
 IG_GRAPH_API_VERSION = "v25.0"
 # Instagram API with Instagram Login serves the Instagram host, not graph.facebook.com.
 IG_GRAPH_API_BASE_URL = f"https://graph.instagram.com/{IG_GRAPH_API_VERSION}"
+
+# Signs/verifies login JWTs (app.services.auth). Must be set in .env - there's
+# no safe default, since anyone who reads a default from source could forge
+# tokens for any user.
+JWT_SECRET = os.getenv("JWT_SECRET")
+JWT_ALGORITHM = "HS256"
+ACCESS_TOKEN_EXPIRE_MINUTES = 60 * 24 * 7  # 7 days

@@ -1,4 +1,5 @@
 import { NavLink } from "react-router-dom";
+import { useAuth } from "../src/AuthContext.jsx";
 
 const links = [
   { to: "/", label: "Overview" },
@@ -8,8 +9,10 @@ const links = [
 ];
 
 export default function Sidebar() {
+  const { logout } = useAuth();
+
   return (
-    <aside className="w-56 shrink-0 border-r border-border bg-surface p-4">
+    <aside className="flex w-56 shrink-0 flex-col border-r border-border bg-surface p-4">
       <h1 className="mb-8 font-serif text-xl font-medium tracking-wide text-text">
         Socialyze
       </h1>
@@ -31,6 +34,13 @@ export default function Sidebar() {
           </NavLink>
         ))}
       </nav>
+      <button
+        type="button"
+        onClick={logout}
+        className="mt-auto rounded-lg px-3 py-2 text-left text-sm font-medium text-muted transition-colors duration-[180ms] hover:bg-white/5 hover:text-text"
+      >
+        Log out
+      </button>
     </aside>
   );
 }

@@ -10,3 +10,6 @@ statsmodels
 joblib
 anthropic
 sqlalchemy
+passlib[bcrypt]
+bcrypt<4.1  # passlib 1.7.4 can't read the version metadata on bcrypt>=4.1 and fails hashing entirely
+python-jose[cryptography]

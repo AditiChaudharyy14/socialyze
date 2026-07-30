@@ -1,11 +1,25 @@
-import { Routes, Route } from "react-router-dom";
+import { Navigate, Route, Routes } from "react-router-dom";
 import Sidebar from "../components/Sidebar.jsx";
 import Overview from "../pages/Overview.jsx";
 import Content from "../pages/Content.jsx";
 import Audience from "../pages/Audience.jsx";
 import AiInsights from "../pages/AiInsights.jsx";
+import Login from "../pages/Login.jsx";
+import Signup from "../pages/Signup.jsx";
+import { useAuth } from "./AuthContext.jsx";
 
 export default function App() {
+  const { isAuthenticated } = useAuth();
+
+  if (!isAuthenticated) {
+    return (
+      <Routes>
+        <Route path="/signup" element={<Signup />} />
+        <Route path="*" element={<Login />} />
+      </Routes>
+    );
+  }
+
   return (
     <div className="flex min-h-screen">
       <Sidebar />
@@ -15,6 +29,7 @@ export default function App() {
           <Route path="/content" element={<Content />} />
           <Route path="/audience" element={<Audience />} />
           <Route path="/ai-insights" element={<AiInsights />} />
+          <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
       </main>
     </div>
