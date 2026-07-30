@@ -1,6 +1,7 @@
 import { Routes, Route } from "react-router-dom";
 import Sidebar from "../components/Sidebar.jsx";
 import Overview from "../pages/Overview.jsx";
+import Content from "../pages/Content.jsx";
 import AiInsights from "../pages/AiInsights.jsx";
 
 export default function App() {
@@ -10,6 +11,7 @@ export default function App() {
       <main className="flex-1 p-8">
         <Routes>
           <Route path="/" element={<Overview />} />
+          <Route path="/content" element={<Content />} />
           <Route path="/ai-insights" element={<AiInsights />} />
         </Routes>
       </main>
