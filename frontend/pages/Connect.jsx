@@ -59,6 +59,10 @@ export default function Connect() {
           account (a personal account won't work) linked to a Facebook Page, since that's what the
           Graph API requires to expose insights.
         </p>
+        <p className="mt-2 text-sm text-muted">
+          This step is optional - you can explore the dashboard first and connect later from
+          Settings.
+        </p>
 
         <button
           type="button"
@@ -118,6 +122,16 @@ export default function Connect() {
         )}
 
         <p className="mt-8 text-center text-sm text-muted">
+          <button
+            type="button"
+            onClick={() => navigate("/", { replace: true })}
+            className="font-medium text-accent hover:underline"
+          >
+            Skip for now
+          </button>
+        </p>
+
+        <p className="mt-2 text-center text-sm text-muted">
           Not the right account?{" "}
           <button
             type="button"

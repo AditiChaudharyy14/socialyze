@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { Link } from "react-router-dom";
 import { useAuth } from "../src/AuthContext.jsx";
 import { getProfile, postCollect } from "../lib/api.js";
 
@@ -15,7 +16,7 @@ function formatTimestamp(value) {
 const CARD = "rounded-xl border border-border bg-surface/60 p-6 shadow-lg shadow-black/20 backdrop-blur-xl transition-all duration-[180ms] hover:border-accent/30";
 
 export default function Settings() {
-  const { email, logout } = useAuth();
+  const { email, connected, logout } = useAuth();
 
   const [profile, setProfile] = useState(null);
   const [profileError, setProfileError] = useState(null);
@@ -85,25 +86,40 @@ export default function Settings() {
         <h3 className="font-serif text-lg font-medium text-text">Instagram Connection</h3>
         <p className="mt-1 text-xs text-muted">The account currently linked via the Graph API.</p>
 
+        {connected === false && (
+          <p className="mt-4 text-sm text-text">
+            Not connected — the dashboard is showing data from the app's shared account. Connect
+            your own Instagram Business or Creator account to see your own analytics.
+          </p>
+        )}
+
         {profileError ? (
           <p className="mt-4 text-sm text-red-400">Failed to load Instagram data: {profileError}</p>
         ) : (
           <p className="mt-4 text-sm text-text">
-            Connected as{" "}
+            {connected === false ? "Currently viewing" : "Connected as"}{" "}
             <span className="font-serif font-medium text-accent">
               @{profile?.username ?? "…"}
             </span>
           </p>
         )}
 
-        <button
-          type="button"
-          onClick={handleRefresh}
-          disabled={refreshing}
-          className="mt-4 rounded-lg bg-accent px-3 py-2 text-sm font-medium text-bg transition-opacity duration-[180ms] hover:opacity-90 disabled:opacity-50"
-        >
-          {refreshing ? "Refreshing…" : "Refresh data"}
-        </button>
+        <div className="mt-4 flex flex-wrap gap-3">
+          <button
+            type="button"
+            onClick={handleRefresh}
+            disabled={refreshing}
+            className="rounded-lg bg-accent px-3 py-2 text-sm font-medium text-bg transition-opacity duration-[180ms] hover:opacity-90 disabled:opacity-50"
+          >
+            {refreshing ? "Refreshing…" : "Refresh data"}
+          </button>
+          <Link
+            to="/connect"
+            className="rounded-lg border border-border px-3 py-2 text-sm font-medium text-text transition-colors duration-[180ms] hover:border-accent/40"
+          >
+            {connected === false ? "Connect Instagram" : "Reconnect / change account"}
+          </Link>
+        </div>
         {refreshStatus && <p className="mt-2 text-xs text-muted">{refreshStatus}</p>}
       </div>
 

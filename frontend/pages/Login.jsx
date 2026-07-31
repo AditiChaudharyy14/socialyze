@@ -67,6 +67,12 @@ export default function Login() {
 
           {error && <p className="text-sm text-red-400">{error}</p>}
 
+          <div className="flex justify-end">
+            <Link to="/forgot-password" className="text-sm text-muted hover:text-accent hover:underline">
+              Forgot password?
+            </Link>
+          </div>
+
           <button
             type="submit"
             disabled={submitting}

@@ -33,3 +33,7 @@ IG_GRAPH_API_BASE_URL = f"https://graph.instagram.com/{IG_GRAPH_API_VERSION}"
 JWT_SECRET = os.getenv("JWT_SECRET")
 JWT_ALGORITHM = "HS256"
 ACCESS_TOKEN_EXPIRE_MINUTES = 60 * 24 * 7  # 7 days
+
+# How long a /auth/forgot-password token stays valid. Short-lived since,
+# unlike the login token above, it grants the ability to set a new password.
+PASSWORD_RESET_TOKEN_EXPIRE_MINUTES = 30

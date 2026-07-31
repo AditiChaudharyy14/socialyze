@@ -60,6 +60,33 @@ export function postLogin(email, password) {
   return postAuth("/auth/login", email, password);
 }
 
+// Response is { message, reset_token }. reset_token is only present because
+// this project has no real email delivery - see backend/app/routers/auth.py -
+// so the frontend has to surface it directly instead of the user getting it by email.
+export async function postForgotPassword(email) {
+  const res = await fetch(`${API_BASE_URL}/auth/forgot-password`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ email }),
+  });
+  if (!res.ok) {
+    throw new Error(await extractErrorMessage(res, "Request to /auth/forgot-password failed"));
+  }
+  return res.json();
+}
+
+export async function postResetPassword(token, newPassword) {
+  const res = await fetch(`${API_BASE_URL}/auth/reset-password`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ token, new_password: newPassword }),
+  });
+  if (!res.ok) {
+    throw new Error(await extractErrorMessage(res, "Request to /auth/reset-password failed"));
+  }
+  return res.json();
+}
+
 export function getProfile() {
   return request("/instagram/profile");
 }
