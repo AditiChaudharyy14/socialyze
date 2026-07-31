@@ -1,5 +1,5 @@
-import { createContext, useCallback, useContext, useMemo, useState } from "react";
-import { postLogin, postSignup } from "../lib/api.js";
+import { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
+import { getConnectStatus, postLogin, postSignup } from "../lib/api.js";
 
 const TOKEN_STORAGE_KEY = "socialyze_token";
 const AuthContext = createContext(null);
@@ -21,6 +21,28 @@ export function AuthProvider({ children }) {
   const [token, setToken] = useState(() => localStorage.getItem(TOKEN_STORAGE_KEY));
   const email = useMemo(() => decodeEmail(token), [token]);
 
+  // null = not yet known (still checking, or logged out). Kept distinct
+  // from false so App.jsx can show a loading state instead of briefly
+  // flashing the /connect gate for a user who's actually already connected.
+  const [connected, setConnected] = useState(null);
+
+  const refreshConnection = useCallback(async () => {
+    try {
+      const status = await getConnectStatus();
+      setConnected(status.connected);
+    } catch {
+      setConnected(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    if (token) {
+      refreshConnection();
+    } else {
+      setConnected(null);
+    }
+  }, [token, refreshConnection]);
+
   const login = useCallback(async (email, password) => {
     const { access_token } = await postLogin(email, password);
     localStorage.setItem(TOKEN_STORAGE_KEY, access_token);
@@ -36,9 +58,19 @@ export function AuthProvider({ children }) {
   const logout = useCallback(() => {
     localStorage.removeItem(TOKEN_STORAGE_KEY);
     setToken(null);
+    setConnected(null);
   }, []);
 
-  const value = { token, email, isAuthenticated: Boolean(token), login, signup, logout };
+  const value = {
+    token,
+    email,
+    isAuthenticated: Boolean(token),
+    connected,
+    refreshConnection,
+    login,
+    signup,
+    logout,
+  };
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 }

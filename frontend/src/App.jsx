@@ -6,19 +6,41 @@ import Audience from "../pages/Audience.jsx";
 import AiInsights from "../pages/AiInsights.jsx";
 import BestTime from "../pages/BestTime.jsx";
 import Forecast from "../pages/Forecast.jsx";
+import Predictions from "../pages/Predictions.jsx";
 import Settings from "../pages/Settings.jsx";
 import Login from "../pages/Login.jsx";
 import Signup from "../pages/Signup.jsx";
+import Connect from "../pages/Connect.jsx";
+import ConnectCallback from "../pages/ConnectCallback.jsx";
+import Landing from "./pages/Landing.jsx";
 import { useAuth } from "./AuthContext.jsx";
 
 export default function App() {
-  const { isAuthenticated } = useAuth();
+  const { isAuthenticated, connected } = useAuth();
 
   if (!isAuthenticated) {
     return (
       <Routes>
+        <Route path="/" element={<Landing />} />
+        <Route path="/login" element={<Login />} />
         <Route path="/signup" element={<Signup />} />
-        <Route path="*" element={<Login />} />
+        <Route path="*" element={<Navigate to="/" replace />} />
+      </Routes>
+    );
+  }
+
+  // Still checking whether this user has connected Instagram - avoid
+  // flashing either the dashboard or the /connect gate before we know.
+  if (connected === null) {
+    return <div className="flex min-h-screen items-center justify-center bg-bg text-muted">Loading…</div>;
+  }
+
+  if (!connected) {
+    return (
+      <Routes>
+        <Route path="/connect" element={<Connect />} />
+        <Route path="/connect/callback" element={<ConnectCallback />} />
+        <Route path="*" element={<Navigate to="/connect" replace />} />
       </Routes>
     );
   }
@@ -34,7 +56,10 @@ export default function App() {
           <Route path="/ai-insights" element={<AiInsights />} />
           <Route path="/best-time" element={<BestTime />} />
           <Route path="/forecast" element={<Forecast />} />
+          <Route path="/predictions" element={<Predictions />} />
           <Route path="/settings" element={<Settings />} />
+          <Route path="/connect" element={<Connect />} />
+          <Route path="/connect/callback" element={<ConnectCallback />} />
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
       </main>

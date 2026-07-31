@@ -16,6 +16,7 @@ from app.services.auth import create_access_token, decode_access_token, hash_pas
 
 router = APIRouter(prefix="/auth", tags=["auth"])
 bearer_scheme = HTTPBearer()
+optional_bearer_scheme = HTTPBearer(auto_error=False)
 
 
 class AuthRequest(BaseModel):
@@ -63,3 +64,22 @@ def get_current_user(
         raise HTTPException(status_code=401, detail="User no longer exists")
 
     return user
+
+
+def get_current_user_optional(
+    credentials: HTTPAuthorizationCredentials | None = Depends(optional_bearer_scheme),
+    db: Session = Depends(get_db),
+) -> User | None:
+    """
+    Same as get_current_user but never raises - returns None when no
+    Authorization header is present or it doesn't resolve to a real user.
+    Used by routes that should personalize for a logged-in user (e.g. use
+    their connected Instagram token) but still need to work when called
+    without auth, like the /instagram test routes.
+    """
+    if credentials is None:
+        return None
+    email = decode_access_token(credentials.credentials)
+    if email is None:
+        return None
+    return db.execute(select(User).where(User.email == email)).scalar_one_or_none()

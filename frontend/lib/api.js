@@ -1,7 +1,18 @@
 const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || "http://localhost:8000";
 
+// Same key AuthContext.jsx stores the JWT under. Read directly here (rather
+// than threading the token through every call site) so every request that
+// can be personalized - e.g. /instagram/* picking the caller's own
+// connected account over the shared .env token - just is, automatically.
+const TOKEN_STORAGE_KEY = "socialyze_token";
+
+function authHeaders() {
+  const token = localStorage.getItem(TOKEN_STORAGE_KEY);
+  return token ? { Authorization: `Bearer ${token}` } : {};
+}
+
 async function request(path) {
-  const res = await fetch(`${API_BASE_URL}${path}`);
+  const res = await fetch(`${API_BASE_URL}${path}`, { headers: authHeaders() });
   if (!res.ok) {
     throw new Error(`Request to ${path} failed with status ${res.status}`);
   }
@@ -22,6 +33,18 @@ async function postAuth(path, email, password) {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ email, password }),
+  });
+  if (!res.ok) {
+    throw new Error(await extractErrorMessage(res, `Request to ${path} failed with status ${res.status}`));
+  }
+  return res.json();
+}
+
+async function postAuthed(path, body) {
+  const res = await fetch(`${API_BASE_URL}${path}`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json", ...authHeaders() },
+    body: JSON.stringify(body),
   });
   if (!res.ok) {
     throw new Error(await extractErrorMessage(res, `Request to ${path} failed with status ${res.status}`));
@@ -69,4 +92,35 @@ export async function postCollect() {
     );
   }
   return res.json();
+}
+
+export function getConnectStatus() {
+  return request("/connect/instagram/status");
+}
+
+export function getConnectStartUrl() {
+  return request("/connect/instagram/start");
+}
+
+export function getConnectCallback(code, state) {
+  const params = new URLSearchParams({ code, state });
+  return request(`/connect/instagram/callback?${params.toString()}`);
+}
+
+export function postConnectManual(accessToken) {
+  return postAuthed("/connect/instagram/manual", { access_token: accessToken });
+}
+
+export async function postMlTrain() {
+  const res = await fetch(`${API_BASE_URL}/ml/train`, { method: "POST" });
+  if (!res.ok) {
+    throw new Error(
+      await extractErrorMessage(res, `Request to /ml/train failed with status ${res.status}`)
+    );
+  }
+  return res.json();
+}
+
+export function getMlInsights() {
+  return request("/ml/insights");
 }

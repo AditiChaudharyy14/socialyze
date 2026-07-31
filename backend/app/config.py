@@ -16,6 +16,12 @@ IG_APP_SECRET = os.getenv("IG_APP_SECRET")
 IG_USER_ID = os.getenv("IG_USER_ID")
 IG_ACCESS_TOKEN = os.getenv("IG_ACCESS_TOKEN")
 
+# Where Instagram redirects back to after a user approves the OAuth consent
+# screen in app.routers.connect. This must be a URL registered with the IG
+# app AND must point at the frontend (not this backend) - see the docstring
+# at the top of app/routers/connect.py for why.
+REDIRECT_URI = os.getenv("REDIRECT_URI")
+
 # Bump this in one place when Meta deprecates the current version.
 IG_GRAPH_API_VERSION = "v25.0"
 # Instagram API with Instagram Login serves the Instagram host, not graph.facebook.com.

@@ -11,9 +11,11 @@ export default {
       colors: {
         bg: "#16152F",
         surface: "#242F49",
+        "surface-2": "#343F59",
         border: "#384358",
         text: "#F1EEEA",
         muted: "#9AA3B8",
+        faint: "#697388",
         accent: "#FFA586",
       },
       fontFamily: {

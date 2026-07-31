@@ -20,3 +20,11 @@ class User(Base):
     created_at: Mapped[datetime] = mapped_column(
         DateTime, default=lambda: datetime.now(timezone.utc)
     )
+
+    # Set once this user completes /connect/instagram - a long-lived Graph
+    # API token scoped to their own Business/Creator account. Nullable
+    # because most users haven't connected yet (or ever, if the app falls
+    # back to the shared IG_ACCESS_TOKEN in .env - see app.services.instagram_client).
+    ig_user_id: Mapped[str | None] = mapped_column(String, nullable=True, default=None)
+    ig_username: Mapped[str | None] = mapped_column(String, nullable=True, default=None)
+    ig_access_token: Mapped[str | None] = mapped_column(String, nullable=True, default=None)

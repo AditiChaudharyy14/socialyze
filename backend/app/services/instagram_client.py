@@ -1,9 +1,15 @@
 """
-Thin wrapper around the Instagram Graph API for the single connected
-account configured in backend/.env.
+Thin wrapper around the Instagram Graph API.
 
-Every call is a plain HTTPS GET to graph.instagram.com with the access
+Every call is a plain HTTPS GET to graph.instagram.com with an access
 token attached as a query param - no SDK involved, just `requests`.
+
+Each public function takes an optional `access_token` override. Callers
+that have a logged-in, connected user (see app.routers.connect) pass that
+user's own stored token via resolve_access_token() so requests hit their
+account; callers with no user context (background jobs, the /instagram
+test routes with no auth) omit it and fall back to the shared
+IG_ACCESS_TOKEN from .env, same as before per-user connections existed.
 """
 import requests
 
@@ -14,14 +20,25 @@ class InstagramAPIError(Exception):
     """Raised whenever the Graph API call fails or returns an error payload."""
 
 
-def _get(path: str, params: dict) -> dict:
+def resolve_access_token(user) -> str | None:
+    """
+    Picks the token a request should use: the connected user's own token
+    if they have one, otherwise the shared .env fallback. `user` may be
+    None (no one logged in / no auth on this route).
+    """
+    if user is not None and user.ig_access_token:
+        return user.ig_access_token
+    return IG_ACCESS_TOKEN
+
+
+def _get(path: str, params: dict, access_token: str | None = None) -> dict:
     """
     Shared request helper: attaches the access token, calls the API,
     and turns any failure (network error, timeout, or Graph API error
     payload) into an InstagramAPIError so callers only need one except clause.
     """
     url = f"{IG_GRAPH_API_BASE_URL}/{path}"
-    params = {**params, "access_token": IG_ACCESS_TOKEN}
+    params = {**params, "access_token": access_token or IG_ACCESS_TOKEN}
 
     try:
         response = requests.get(url, params=params, timeout=10)
@@ -37,12 +54,14 @@ def _get(path: str, params: dict) -> dict:
     return data
 
 
-def get_profile() -> dict:
+def get_profile(access_token: str | None = None) -> dict:
     """Returns user_id, username, followers_count, and media_count for the connected account."""
-    return _get("me", {"fields": "user_id,username,followers_count,media_count"})
+    return _get(
+        "me", {"fields": "user_id,username,followers_count,media_count"}, access_token
+    )
 
 
-def get_recent_media(limit: int = 25) -> list[dict]:
+def get_recent_media(limit: int = 25, access_token: str | None = None) -> list[dict]:
     """
     Returns the account's most recent posts (id, media_type, timestamp,
     like_count, comments_count, caption), newest first.
@@ -53,6 +72,7 @@ def get_recent_media(limit: int = 25) -> list[dict]:
             "fields": "id,media_type,timestamp,like_count,comments_count,caption",
             "limit": limit,
         },
+        access_token,
     )
     return data.get("data", [])
 
@@ -93,7 +113,7 @@ def _parse_demographics_response(data: dict) -> dict:
     return result
 
 
-def get_audience_demographics() -> dict:
+def get_audience_demographics(access_token: str | None = None) -> dict:
     """
     Returns follower demographics (age, gender, city, country) for the
     connected account via me/insights?metric=follower_demographics.
@@ -111,7 +131,11 @@ def get_audience_demographics() -> dict:
     }
 
     try:
-        data = _get("me/insights", {**base_params, "breakdown": ",".join(AUDIENCE_DIMENSIONS)})
+        data = _get(
+            "me/insights",
+            {**base_params, "breakdown": ",".join(AUDIENCE_DIMENSIONS)},
+            access_token,
+        )
         return _parse_demographics_response(data)
     except InstagramAPIError:
         pass
@@ -119,7 +143,7 @@ def get_audience_demographics() -> dict:
     merged = _empty_audience()
     for dimension in AUDIENCE_DIMENSIONS:
         try:
-            data = _get("me/insights", {**base_params, "breakdown": dimension})
+            data = _get("me/insights", {**base_params, "breakdown": dimension}, access_token)
         except InstagramAPIError:
             continue
         merged[dimension] = _parse_demographics_response(data)[dimension]

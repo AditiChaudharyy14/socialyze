@@ -8,6 +8,7 @@ const links = [
   { to: "/ai-insights", label: "AI Insights" },
   { to: "/best-time", label: "Best Time to Post" },
   { to: "/forecast", label: "Growth Forecast" },
+  { to: "/predictions", label: "Predictions" },
   { to: "/settings", label: "Settings" },
 ];
 

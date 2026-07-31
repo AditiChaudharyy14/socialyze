@@ -4,3 +4,4 @@ dist/
 backend/venv/
 __pycache__/
 backend/*.db
+backend/app/ml/artifacts/
